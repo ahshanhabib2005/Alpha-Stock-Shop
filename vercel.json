@@ -1,0 +1,27 @@
+{
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/shared/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/profile.jpg", "destination": "/admin-site/profile.jpg" },
+    { "source": "/favicon.ico", "destination": "/admin-site/logo.png" },
+    { "source": "/", "destination": "/user-site/index.html" },
+    { "source": "/manifest.json", "destination": "/user-site/manifest.json" },
+    { "source": "/logo-192.png", "destination": "/user-site/logo-192.png" },
+    { "source": "/logo-512.png", "destination": "/user-site/logo-512.png" },
+    { "source": "/admin", "destination": "/admin-site/index.html" },
+    { "source": "/editor", "destination": "/editor-site/index.html" }
+  ]
+}
