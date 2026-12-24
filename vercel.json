@@ -1,0 +1,22 @@
+{
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/shared/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/user-site/index.html" },
+    { "source": "/admin", "destination": "/admin-site/index.html" },
+    { "source": "/editor", "destination": "/editor-site/index.html" }
+  ]
+}

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Stock | Editor Workspace</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.88);
+      --panel-soft: rgba(2, 6, 23, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(850px 420px at 15% -5%, rgba(99, 102, 241, 0.18), transparent 60%),
+        radial-gradient(750px 420px at 90% 5%, rgba(16, 185, 129, 0.12), transparent 60%),
+        var(--bg);
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 255px; min-height: 100vh; position: sticky; top: 0;
+      background: rgba(9, 14, 26, 0.96); border-right: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px; overflow: hidden;
+      background: linear-gradient(135deg, #6366f1, #4338ca);
+      border: 1px solid rgba(199, 210, 254, 0.35);
+      display: grid; place-items: center; font-weight: 900; color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.32); flex-shrink: 0;
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h2 { font-size: 1rem; font-weight: 800; }
+    .brand span { font-size: 0.72rem; color: #a5b4fc; }
+
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 10px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 9px; transition: 0.18s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--indigo-soft); color: #fff; border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .switch-box {
+      margin-top: auto; background: var(--panel-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .switch-box small { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .switch-link {
+      text-decoration: none; color: var(--text); font-size: 0.84rem; font-weight: 600;
+      padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.12); transition: 0.16s;
+    }
+    .switch-link:hover { border-color: var(--emerald); color: #6ee7b7; }
+
+    /* Main */
+    .main { flex: 1; padding: 26px 28px 44px; max-width: 1160px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    .topbar h1 {
+      font-size: 1.45rem; font-weight: 800;
+      background: linear-gradient(90deg, #fff, #c7d2fe);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .topbar p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+    .role-pill {
+      padding: 7px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: var(--indigo-soft); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-top: 3px solid var(--indigo); border-radius: 14px; padding: 15px 16px;
+    }
+    .kpi.emerald { border-top-color: var(--emerald); }
+    .kpi.amber { border-top-color: var(--amber); }
+    .kpi.blue { border-top-color: var(--blue); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; margin-bottom: 18px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 14px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-soft);
+      color: var(--text); font-size: 0.9rem; outline: none; resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+
+    .summary-strip {
+      margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+      background: rgba(99, 102, 241, 0.09); border: 1px solid rgba(99, 102, 241, 0.28);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .total-text { font-size: 1.15rem; font-weight: 800; color: #c7d2fe; font-variant-numeric: tabular-nums; }
+
+    .btn {
+      padding: 10px 18px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.16s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #042f2e; }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; font-size: 0.78rem; }
+    .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(251,113,133,0.35); padding: 6px 10px; font-size: 0.78rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    th {
+      text-align: left; padding: 11px 12px; font-size: 0.76rem;
+      text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px; font-size: 0.88rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08); font-variant-numeric: tabular-nums;
+    }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .b-off { background: var(--amber-soft); color: #fcd34d; }
+    .b-on { background: var(--blue-soft); color: #7dd3fc; }
+    .b-pay { background: var(--emerald-soft); color: #6ee7b7; }
+    .b-disc { background: var(--indigo-soft); color: #c7d2fe; }
+    .b-low { background: var(--rose-soft); color: #fda4af; }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 300;
+    }
+    .modal-backdrop.open { display: flex; }
+    .receipt-box {
+      width: 100%; max-width: 440px; background: #ffffff; color: #0f172a;
+      border-radius: 14px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .receipt-box h4 { font-size: 1.2rem; font-weight: 800; }
+    .receipt-meta { font-size: 0.82rem; color: #475569; margin: 6px 0 14px; }
+    .receipt-line { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; font-size: 0.9rem; }
+    .receipt-total { display: flex; justify-content: space-between; padding-top: 12px; font-size: 1.05rem; font-weight: 800; }
+    .receipt-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: #0f172a;
+      border: 1px solid var(--emerald); color: #a7f3d0; padding: 12px 16px;
+      border-radius: 12px; font-weight: 700; font-size: 0.88rem; display: none; z-index: 200;
+    }
+    .toast.show { display: block; }
+
+    @media print {
+      body * { visibility: hidden; }
+      .receipt-box, .receipt-box * { visibility: visible; }
+      .receipt-box { position: fixed; left: 0; top: 0; width: 100%; max-width: none; box-shadow: none; }
+      .receipt-actions { display: none; }
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; min-height: auto; position: static; }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .switch-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">
+        <img src="logo.png" alt="Alpha Stock Logo" onerror="this.style.display='none'; this.parentNode.textContent='α';" />
+      </div>
+      <div>
+        <h2>Alpha Stock</h2>
+        <span>Editor Workspace</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" onclick="openTab('add-product', this)">➕ Add Product</button>
+      <button class="nav-btn" onclick="openTab('products', this)">📦 Products</button>
+      <button class="nav-btn" onclick="openTab('stock-adjust', this)">📊 Stock Update</button>
+      <button class="nav-btn" onclick="openTab('discounts', this)">🏷️ Discounts</button>
+      <button class="nav-btn" onclick="openTab('create-memo', this)">🧾 Create Memo</button>
+      <button class="nav-btn" onclick="openTab('memo-list', this)">📋 Recent Memos</button>
+    </nav>
+
+    <div class="switch-box">
+      <small>Quick Switch</small>
+      <a class="switch-link" href="../user-site/index.html">🛒 User Shop</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>Editor Entry &amp; Memo Studio</h1>
+        <p>Track product counts, manage discounts on a dedicated page, adjust stock, and download receipts.</p>
+      </div>
+      <span class="role-pill">Approved Editor</span>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Total Products</div><div class="kpi-val" id="kpiProducts">0</div></div>
+      <div class="kpi blue"><div class="kpi-label">Total Stock Units</div><div class="kpi-val" id="kpiUnits">0</div></div>
+      <div class="kpi emerald"><div class="kpi-label">Memos Finalized</div><div class="kpi-val" id="kpiMemos">14</div></div>
+      <div class="kpi amber"><div class="kpi-label">Low Stock (&le;5)</div><div class="kpi-val" id="kpiLow">0</div></div>
+    </section>
+
+    <!-- 1. Add Product -->
+    <section id="tab-add-product" class="tab-panel active">
+      <div class="card">
+        <h3>Add New Product</h3>
+        <div class="form-grid">
+          <div><label>Product Code</label><input id="pCode" type="text" placeholder="e.g. AS-204" /></div>
+          <div><label>Product Name</label><input id="pName" type="text" placeholder="e.g. ESP32-S3 Module" /></div>
+          <div><label>Category</label><input id="pCat" type="text" placeholder="e.g. Electronics" /></div>
+          <div><label>Regular Price (৳)</label><input id="pPrice" type="number" min="0" value="850" oninput="previewProductDiscount()" /></div>
+          <div><label>Discount (%)</label><input id="pDiscount" type="number" min="0" max="95" value="0" oninput="previewProductDiscount()" /></div>
+          <div><label>Initial Stock</label><input id="pStock" type="number" min="0" value="25" /></div>
+          <div><label>Image URL</label><input id="pImg" type="text" placeholder="https://..." /></div>
+        </div>
+        <div class="form-grid" style="margin-top:12px;">
+          <div style="grid-column: 1 / -1;">
+            <label>Product Information / Description</label>
+            <textarea id="pInfo" rows="4" placeholder="Write key specs, features, warranty, voltage/size details..."></textarea>
+          </div>
+        </div>
+        <div class="summary-strip">
+          <div class="total-text" id="prodPreview">Sale Price: ৳ 850 (0% OFF)</div>
+          <button class="btn btn-indigo" onclick="saveProduct()">Save Product</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Sub-page: Products Overview & Count -->
+    <section id="tab-products" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <h3 style="margin-bottom:2px;">All Products (<span id="prodCountLabel">0</span> items)</h3>
+            <small style="color:var(--muted);">Live catalog count, stock health, and quick management.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="prodSearch" type="text" placeholder="Search code or name..." oninput="renderProductsPage()" style="width:210px;" />
+            <select id="prodCatFilter" onchange="renderProductsPage()" style="width:155px;">
+              <option value="All">All Categories</option>
+              <option value="Sensors">Sensors</option>
+              <option value="MCU">MCU</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th><th>Product</th><th>Category</th><th>Regular</th>
+                <th>Discount</th><th>Final Price</th><th>Stock</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="productsPageBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Stock Update -->
+    <section id="tab-stock-adjust" class="tab-panel">
+      <div class="card">
+        <h3>Quick Stock Adjustment</h3>
+        <div class="form-grid">
+          <div>
+            <label>Select Product</label>
+            <select>
+              <option>Smart LED Lamp (Current: 15)</option>
+              <option>Wireless Earbuds Pro (Current: 9)</option>
+              <option>OLED 0.96" Display (Current: 2)</option>
+            </select>
+          </div>
+          <div>
+            <label>Action</label>
+            <select>
+              <option value="add">Add Stock (+)</option>
+              <option value="sub">Deduct Stock (-)</option>
+            </select>
+          </div>
+          <div><label>Quantity</label><input type="number" value="5" min="1" /></div>
+          <div><label>Note</label><input type="text" placeholder="Restock / Damage / Return" /></div>
+        </div>
+        <div class="summary-strip">
+          <span style="color:var(--muted);font-size:0.86rem;">Updates live stock badge on User Shop &amp; Low Stock alert on Admin.</span>
+          <button class="btn btn-emerald" onclick="notify('Stock update queued.')">Update Stock</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Dedicated Discounts Page -->
+    <section id="tab-discounts" class="tab-panel">
+      <div class="card">
+        <h3>Catalog Discount Controls</h3>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div><label>Bulk Discount (%)</label><input id="bulkDisc" type="number" min="0" max="95" value="10" /></div>
+          <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-indigo" onclick="applyBulkDiscount()">Apply to All</button>
+            <button class="btn btn-ghost" onclick="clearAllDiscounts()">Clear Discounts</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Product</th><th>Regular</th><th>Discount %</th><th>Final Price</th><th>Stock</th><th>Action</th></tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Create Memo -->
+    <section id="tab-create-memo" class="tab-panel">
+      <div class="card">
+        <h3>Create Order &amp; Finalize Memo</h3>
+        <div class="form-grid">
+          <div><label>Customer Name</label><input id="mName" type="text" placeholder="Full name" /></div>
+          <div><label>Phone / WhatsApp</label><input id="mPhone" type="text" placeholder="017..." /></div>
+          <div>
+            <label>Product</label>
+            <select id="mProduct" onchange="calcTotal()">
+              <option data-price="450">Smart LED Lamp — ৳450</option>
+              <option data-price="1250">Wireless Earbuds Pro — ৳1250</option>
+              <option data-price="340">OLED 0.96" Display — ৳340</option>
+            </select>
+          </div>
+          <div><label>Quantity</label><input id="mQty" type="number" value="1" min="1" oninput="calcTotal()" /></div>
+          <div><label>Memo Discount (%)</label><input id="mDisc" type="number" value="0" min="0" max="95" oninput="calcTotal()" /></div>
+          <div>
+            <label>Order Channel</label>
+            <select id="mChannel">
+              <option>Offline Shop</option>
+              <option>Offline · WhatsApp</option>
+              <option>Offline · Messenger</option>
+              <option>Offline · SMS</option>
+              <option>Online Shop</option>
+            </select>
+          </div>
+          <div>
+            <label>Payment Method</label>
+            <select id="mPay">
+              <option>Hand Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label>Transaction ID / Delivery Note</label>
+          <textarea id="mNote" rows="2" placeholder="TrxID, address, or memo remarks..."></textarea>
+        </div>
+        <div class="summary-strip">
+          <div class="total-text" id="memoTotal">Total: ৳ 450</div>
+          <button class="btn btn-emerald" onclick="addMemoRow()">Finalize &amp; Log Memo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Recent Memos -->
+    <section id="tab-memo-list" class="tab-panel">
+      <div class="card">
+        <h3>Recent Finalized Memos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Memo #</th><th>Customer</th><th>Item</th><th>Channel</th><th>Payment</th><th>Discount</th><th>Total</th><th>Receipt</th></tr>
+            </thead>
+            <tbody id="memoBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal" onclick="if(event.target===this)closeReceipt()">
+    <div class="receipt-box">
+      <h4>ALPHA STOCK — RECEIPT</h4>
+      <div class="receipt-meta" id="rMeta"></div>
+      <div id="rLines"></div>
+      <div class="receipt-total" id="rTotal"></div>
+      <div class="receipt-actions">
+        <button class="btn btn-indigo" onclick="downloadReceiptTxt()">Download .TXT</button>
+        <button class="btn btn-emerald" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-ghost" style="color:#0f172a;border-color:#cbd5e1;" onclick="closeReceipt()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATALOG_KEY = 'alpha_stock_catalog_v1';
+    const MEMOS_KEY = 'alpha_stock_memos_v1';
+
+    let catalog = JSON.parse(localStorage.getItem(CATALOG_KEY) || 'null') || [
+      { id: 1, code: '3049', name: 'FR4 Prototype PCB 9×15cm', cat: 'Accessories', regularPrice: 160, discountPct: 0, stock: 12 },
+      { id: 2, code: '0311', name: 'DHT11 Digital Sensor', cat: 'Sensors', regularPrice: 145, discountPct: 0, stock: 18 }
+    ];
+
+    let memos = JSON.parse(localStorage.getItem(MEMOS_KEY) || 'null') || [
+      { memoNo: '#AS-201', customer: 'Tariq Hasan', phone: '01700000000', item: 'Smart LED Lamp (x2)', channel: 'Offline · WhatsApp', payment: 'bKash', disc: 0, total: 900, date: '2026-12-24', note: '' },
+      { memoNo: '#AS-202', customer: 'Nadia Islam', phone: '01800000000', item: 'Wireless Earbuds Pro (x1)', channel: 'Online Shop', payment: 'Nagad', disc: 0, total: 1250, date: '2026-12-24', note: '' }
+    ];
+
+    let activeReceipt = null;
+
+    function calcSalePrice(regular, pct) {
+      const r = Math.max(0, Number(regular) || 0);
+      const d = Math.min(95, Math.max(0, Number(pct) || 0));
+      return Math.round(r * (1 - d / 100));
+    }
+
+    function previewProductDiscount() {
+      const reg = Number(document.getElementById('pPrice').value || 0);
+      const pct = Math.min(95, Math.max(0, Number(document.getElementById('pDiscount').value || 0)));
+      document.getElementById('prodPreview').textContent = `Sale Price: ৳ ${calcSalePrice(reg, pct).toLocaleString()} (${pct}% OFF)`;
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'products') renderProductsPage();
+    }
+
+    function updateKPIs() {
+      const totalProducts = catalog.length;
+      const totalUnits = catalog.reduce((sum, item) => sum + (Number(item.stock) || 0), 0);
+      const lowStock = catalog.filter(item => (Number(item.stock) || 0) <= 5).length;
+      document.getElementById('kpiProducts').textContent = totalProducts;
+      document.getElementById('kpiUnits').textContent = totalUnits;
+      document.getElementById('kpiLow').textContent = lowStock;
+      document.getElementById('prodCountLabel').textContent = totalProducts;
+    }
+
+    function saveCatalog() {
+      const normalized = catalog.map(item => ({ ...item, price: calcSalePrice(item.regularPrice, item.discountPct) }));
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(normalized));
+      updateKPIs();
+      renderCatalog();
+      renderProductsPage();
+    }
+
+    function saveProduct() {
+      const code = document.getElementById('pCode').value.trim() || ('AS-' + Math.floor(205 + Math.random() * 700));
+      const name = document.getElementById('pName').value.trim() || 'New Product';
+      const cat = document.getElementById('pCat').value.trim() || 'General';
+      const regularPrice = Math.max(0, Number(document.getElementById('pPrice').value || 0));
+      const discountPct = Math.min(95, Math.max(0, Number(document.getElementById('pDiscount').value || 0)));
+      const stock = Math.max(0, Number(document.getElementById('pStock').value || 0));
+      const existing = catalog.find(x => x.code === code);
+      if (existing) Object.assign(existing, { name, cat, regularPrice, discountPct, stock });
+      else catalog.unshift({ id: Date.now(), code, name, cat, regularPrice, discountPct, stock });
+      saveCatalog();
+      notify(`"${name}" saved (Total: ${catalog.length} products).`);
+    }
+
+    function deleteProduct(id) {
+      catalog = catalog.filter(x => x.id !== id);
+      saveCatalog();
+      notify('Product removed from catalog.');
+    }
+
+    function updateCatalogRow(id) {
+      const item = catalog.find(x => x.id === id);
+      if (!item) return;
+      item.regularPrice = Math.max(0, Number(document.getElementById(`reg-${id}`).value || 0));
+      item.discountPct = Math.min(95, Math.max(0, Number(document.getElementById(`disc-${id}`).value || 0)));
+      item.stock = Math.max(0, Number(document.getElementById(`stk-${id}`).value || 0));
+      saveCatalog();
+      notify(`Updated ${item.code} (${item.discountPct}% OFF).`);
+    }
+
+    function applyBulkDiscount() {
+      const pct = Math.min(95, Math.max(0, Number(document.getElementById('bulkDisc').value || 0)));
+      catalog = catalog.map(x => ({ ...x, discountPct: pct }));
+      saveCatalog();
+      notify(`Applied ${pct}% discount to all items.`);
+    }
+
+    function clearAllDiscounts() {
+      catalog = catalog.map(x => ({ ...x, discountPct: 0 }));
+      saveCatalog();
+      notify('All catalog discounts cleared.');
+    }
+
+    function renderProductsPage() {
+      const q = (document.getElementById('prodSearch')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('prodCatFilter')?.value || 'All';
+      const filtered = catalog.filter(item => {
+        const matchCat = cat === 'All' || item.cat === cat;
+        const matchQ = !q || item.code.toLowerCase().includes(q) || item.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('prodCountLabel').textContent = filtered.length;
+      document.getElementById('productsPageBody').innerHTML = filtered.map(item => {
+        const finalPrice = calcSalePrice(item.regularPrice, item.discountPct);
+        const low = (Number(item.stock) || 0) <= 5;
+        return `
+          <tr>
+            <td><strong>${item.code}</strong></td>
+            <td>${item.name}</td>
+            <td>${item.cat || 'General'}</td>
+            <td>৳ ${Number(item.regularPrice).toLocaleString()}</td>
+            <td><span class="badge b-disc">${item.discountPct || 0}%</span></td>
+            <td><strong>৳ ${finalPrice.toLocaleString()}</strong></td>
+            <td>${item.stock}</td>
+            <td><span class="badge ${low ? 'b-low' : 'b-pay'}">${low ? 'Low Stock' : 'In Stock'}</span></td>
+            <td><button class="btn btn-rose" onclick="deleteProduct(${item.id})">Delete</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="9" style="color:var(--muted);">No matching products found.</td></tr>';
+    }
+
+    function renderCatalog() {
+      document.getElementById('catalogBody').innerHTML = catalog.map(item => `
+        <tr>
+          <td><strong>${item.code}</strong></td>
+          <td>${item.name}</td>
+          <td><input id="reg-${item.id}" type="number" min="0" value="${item.regularPrice}" style="width:92px;" /></td>
+          <td><input id="disc-${item.id}" type="number" min="0" max="95" value="${item.discountPct || 0}" style="width:76px;" /></td>
+          <td><strong>৳ ${calcSalePrice(item.regularPrice, item.discountPct).toLocaleString()}</strong></td>
+          <td><input id="stk-${item.id}" type="number" min="0" value="${item.stock}" style="width:76px;" /></td>
+          <td><button class="btn btn-ghost" onclick="updateCatalogRow(${item.id})">Save</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function calcTotal() {
+      const sel = document.getElementById('mProduct');
+      const price = Number(sel.options[sel.selectedIndex].dataset.price || 0);
+      const qty = Math.max(1, Number(document.getElementById('mQty').value || 1));
+      const disc = Math.min(95, Math.max(0, Number(document.getElementById('mDisc').value || 0)));
+      const subtotal = price * qty;
+      const total = Math.round(subtotal * (1 - disc / 100));
+      document.getElementById('memoTotal').textContent = disc > 0
+        ? `Total: ৳ ${total.toLocaleString()} (was ৳ ${subtotal.toLocaleString()}, -${disc}%)`
+        : `Total: ৳ ${total.toLocaleString()}`;
+    }
+
+    function addMemoRow() {
+      const customer = document.getElementById('mName').value.trim() || 'Walk-in Customer';
+      const phone = document.getElementById('mPhone').value.trim() || '-';
+      const sel = document.getElementById('mProduct');
+      const prodName = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+      const price = Number(sel.options[sel.selectedIndex].dataset.price || 0);
+      const qty = Math.max(1, Number(document.getElementById('mQty').value || 1));
+      const disc = Math.min(95, Math.max(0, Number(document.getElementById('mDisc').value || 0)));
+      const channel = document.getElementById('mChannel').value;
+      const payment = document.getElementById('mPay').value;
+      const note = document.getElementById('mNote').value.trim();
+      const total = Math.round(price * qty * (1 - disc / 100));
+      const memoNo = '#AS-' + Math.floor(203 + Math.random() * 700);
+
+      memos.unshift({
+        memoNo, customer, phone, item: `${prodName} (x${qty})`,
+        channel, payment, disc, total, date: new Date().toISOString().slice(0, 10), note
+      });
+      localStorage.setItem(MEMOS_KEY, JSON.stringify(memos));
+      renderMemos();
+
+      const kpi = document.getElementById('kpiMemos');
+      kpi.textContent = Number(kpi.textContent) + 1;
+      notify(`Memo ${memoNo} finalized.`);
+      openTab('memo-list', document.querySelectorAll('.nav-btn')[5]);
+    }
+
+    function renderMemos() {
+      document.getElementById('memoBody').innerHTML = memos.map((m, idx) => `
+        <tr>
+          <td><strong>${m.memoNo}</strong></td>
+          <td>${m.customer}</td>
+          <td>${m.item}</td>
+          <td><span class="badge ${m.channel.startsWith('Offline') ? 'b-off' : 'b-on'}">${m.channel}</span></td>
+          <td><span class="badge b-pay">${m.payment}</span></td>
+          <td><span class="badge b-disc">${m.disc}%</span></td>
+          <td><strong>৳ ${Number(m.total).toLocaleString()}</strong></td>
+          <td><button class="btn btn-ghost" onclick="openReceipt(${idx})">⬇ Receipt</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function openReceipt(idx) {
+      const m = memos[idx];
+      if (!m) return;
+      activeReceipt = m;
+      document.getElementById('rMeta').textContent = `Memo: ${m.memoNo} · Date: ${m.date}`;
+      document.getElementById('rLines').innerHTML = `
+        <div class="receipt-line"><span>Customer</span><strong>${m.customer}</strong></div>
+        <div class="receipt-line"><span>Phone</span><span>${m.phone || '-'}</span></div>
+        <div class="receipt-line"><span>Item</span><span>${m.item}</span></div>
+        <div class="receipt-line"><span>Channel</span><span>${m.channel}</span></div>
+        <div class="receipt-line"><span>Payment</span><span>${m.payment}</span></div>
+        <div class="receipt-line"><span>Discount</span><span>${m.disc}%</span></div>
+        ${m.note ? `<div class="receipt-line"><span>Note</span><span>${m.note}</span></div>` : ''}
+      `;
+      document.getElementById('rTotal').innerHTML = `<span>Total Paid</span><span>৳ ${Number(m.total).toLocaleString()}</span>`;
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function closeReceipt() {
+      document.getElementById('receiptModal').classList.remove('open');
+    }
+
+    function downloadReceiptTxt() {
+      if (!activeReceipt) return;
+      const m = activeReceipt;
+      const content = [
+        'ALPHA STOCK - OFFICIAL RECEIPT',
+        '-------------------------------',
+        `Memo No : ${m.memoNo}`,
+        `Date    : ${m.date}`,
+        `Customer: ${m.customer}`,
+        `Phone   : ${m.phone || '-'}`,
+        `Item    : ${m.item}`,
+        `Channel : ${m.channel}`,
+        `Payment : ${m.payment}`,
+        `Discount: ${m.disc}%`,
+        `Total   : BDT ${Number(m.total).toLocaleString()}`,
+        m.note ? `Note    : ${m.note}` : ''
+      ].filter(Boolean).join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `receipt-${m.memoNo.replace('#', '')}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify(`Downloaded receipt ${m.memoNo}.`);
+    }
+
+    function notify(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    previewProductDiscount();
+    updateKPIs();
+    renderCatalog();
+    renderProductsPage();
+    renderMemos();
+    calcTotal();
+  </script>
+</body>
+</html>
